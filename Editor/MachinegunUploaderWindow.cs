@@ -506,6 +506,19 @@ namespace MachinegunUploader.Editor
                 return;
             }
 
+            // 著作権同意の一括確認(FR-04 無人化)。
+            // SDK 3.8 以降はアバター毎に同意モーダルが出るが、ここで一度だけ確認し、
+            // 以降は SdkBridge.EnsureCopyrightConsent が各アバターの同意を自動で済ませる。
+            int uploadCount = targets.Count(t => t.SkipReason == null);
+            var certified = EditorUtility.DisplayDialog(
+                L.T("著作権の確認", "Copyright Ownership Agreement"),
+                L.T($"これから {uploadCount} 体をアップロードします。\n\n{SdkBridge.CopyrightAgreementText}\n\n" +
+                    "同意すると、以降はアバター毎の確認なしで連続アップロードします。",
+                    $"About to upload {uploadCount} avatar(s).\n\n{SdkBridge.CopyrightAgreementText}\n\n" +
+                    "By agreeing, uploads proceed continuously without a per-avatar prompt."),
+                L.T("同意してアップロード", "Agree & Upload"), L.T("中止", "Abort"));
+            if (!certified) return;
+
             await s_runner.Run(targets, _set.stopOnFailure, _set.waitSeconds);
 
             // 直近の実行結果を保存し、ウィンドウを閉じても確認できるようにする(FR-12)
