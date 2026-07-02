@@ -1,0 +1,21 @@
+{
+    "name": "MachinegunUploader.Editor",
+    "rootNamespace": "MachinegunUploader.Editor",
+    "references": [
+        "VRC.SDKBase.Editor",
+        "VRC.SDK3A.Editor",
+        "VRC.SDKBase",
+        "VRC.SDK3A"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
