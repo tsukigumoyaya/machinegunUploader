@@ -70,12 +70,6 @@ namespace MachinegunUploader.Editor
             s_runner.Changed -= Repaint;
         }
 
-        void Update()
-        {
-            // 経過時間表示のため実行中は再描画し続ける
-            if (s_runner.IsRunning) Repaint();
-        }
-
         void OnGUI()
         {
             DrawToolbar();
@@ -407,10 +401,9 @@ namespace MachinegunUploader.Editor
             rect.x += 4f;
             rect.width -= 8f;
             float fraction = s_runner.Total > 0 ? (float)s_runner.Finished / s_runner.Total : 0f;
-            var elapsed = DateTime.Now - s_runner.StartedAt;
             EditorGUI.ProgressBar(rect, fraction,
-                L.T($"{s_runner.Finished} / {s_runner.Total} 体   経過 {elapsed:mm\\:ss}",
-                    $"{s_runner.Finished} / {s_runner.Total}   elapsed {elapsed:mm\\:ss}"));
+                L.T($"{s_runner.Finished} / {s_runner.Total} 体",
+                    $"{s_runner.Finished} / {s_runner.Total}"));
 
             var current = string.IsNullOrEmpty(s_runner.CurrentName)
                 ? s_runner.CurrentPhase
