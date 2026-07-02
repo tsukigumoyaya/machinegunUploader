@@ -191,6 +191,11 @@ namespace MachinegunUploader.Editor
                 var avatar = await SdkBridge.GetAvatar(blueprintId, ct);
                 if (!string.IsNullOrEmpty(avatar.Name)) KnownAvatarNames[blueprintId] = avatar.Name;
 
+                // 著作権同意を事前に済ませ、アバター毎のモーダルで処理が止まらないようにする(無人化)
+                CurrentPhase = L.T("著作権同意を確認中…", "Confirming copyright agreement…");
+                Notify();
+                await SdkBridge.EnsureCopyrightConsent(blueprintId, ct);
+
                 Debug.Log($"{LogPrefix}{result.prefabName} のビルド&アップロードを開始します (ID: {blueprintId})");
                 await BuildAndUploadWithPhase(builder, instance, avatar, result, ct);
 

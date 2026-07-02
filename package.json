@@ -1,6 +1,6 @@
 {
   "name": "com.tsukigumoyaya.machinegun-uploader",
-  "displayName": "連続アバターアップローダー (Machinegun Uploader)",
+  "displayName": "machinegunUploader",
   "version": "1.0.0",
   "unity": "2022.3",
   "description": "VRChat アバターの prefab を複数登録し、ワンクリックで連続的にビルド&アップロードするエディタ拡張。Public SDK API のみを使用します。",

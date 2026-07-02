@@ -70,12 +70,6 @@ namespace MachinegunUploader.Editor
             s_runner.Changed -= Repaint;
         }
 
-        void Update()
-        {
-            // 経過時間表示のため実行中は再描画し続ける
-            if (s_runner.IsRunning) Repaint();
-        }
-
         void OnGUI()
         {
             DrawToolbar();
@@ -407,10 +401,9 @@ namespace MachinegunUploader.Editor
             rect.x += 4f;
             rect.width -= 8f;
             float fraction = s_runner.Total > 0 ? (float)s_runner.Finished / s_runner.Total : 0f;
-            var elapsed = DateTime.Now - s_runner.StartedAt;
             EditorGUI.ProgressBar(rect, fraction,
-                L.T($"{s_runner.Finished} / {s_runner.Total} 体   経過 {elapsed:mm\\:ss}",
-                    $"{s_runner.Finished} / {s_runner.Total}   elapsed {elapsed:mm\\:ss}"));
+                L.T($"{s_runner.Finished} / {s_runner.Total} 体",
+                    $"{s_runner.Finished} / {s_runner.Total}"));
 
             var current = string.IsNullOrEmpty(s_runner.CurrentName)
                 ? s_runner.CurrentPhase
@@ -505,6 +498,19 @@ namespace MachinegunUploader.Editor
                     L.T("アップロード可能なエントリがありません。", "No uploadable entries."), "OK");
                 return;
             }
+
+            // 著作権同意の一括確認(FR-04 無人化)。
+            // SDK 3.8 以降はアバター毎に同意モーダルが出るが、ここで一度だけ確認し、
+            // 以降は SdkBridge.EnsureCopyrightConsent が各アバターの同意を自動で済ませる。
+            int uploadCount = targets.Count(t => t.SkipReason == null);
+            var certified = EditorUtility.DisplayDialog(
+                L.T("著作権の確認", "Copyright Ownership Agreement"),
+                L.T($"これから {uploadCount} 体をアップロードします。\n\n{SdkBridge.CopyrightAgreementText}\n\n" +
+                    "同意すると、以降はアバター毎の確認なしで連続アップロードします。",
+                    $"About to upload {uploadCount} avatar(s).\n\n{SdkBridge.CopyrightAgreementText}\n\n" +
+                    "By agreeing, uploads proceed continuously without a per-avatar prompt."),
+                L.T("同意してアップロード", "Agree & Upload"), L.T("中止", "Abort"));
+            if (!certified) return;
 
             await s_runner.Run(targets, _set.stopOnFailure, _set.waitSeconds);
 
